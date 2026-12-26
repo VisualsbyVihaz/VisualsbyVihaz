@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VIHAZ Photography</title>
+<meta name="claude:search" content="VIHAZ photography portfolio website. Visitors browse photos of different styles on a film contact sheet layout and open each one large.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8ecea;--ink:#13232c;--film:#10181d;--mark:#f2b92c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13232c;--ink:#e8ecea;--film:#080d10;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13232c;--ink:#e8ecea;--film:#080d10;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font:1rem/1.6 Figtree,system-ui,sans-serif}
+header,main>section,footer{padding:1.5rem clamp(1rem,5vw,4rem)}
+header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+a{color:inherit}
+nav{display:flex;gap:1.2rem}
+h1,h2,.logo{font-family:Figtree,system-ui,sans-serif;line-height:1;font-weight:900}
+h1{font-size:clamp(4rem,23vw,17rem);font-weight:900;letter-spacing:-.04em}
+h2{font-size:clamp(1.8rem,6vw,3rem);margin-bottom:1rem}
+.sheet{background:var(--film);color:#e8ecea}
+.tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+button{font:inherit;cursor:pointer;background:none;color:inherit;border:1px solid currentColor;padding:.35rem .9rem}
+button[aria-pressed="true"]{background:var(--mark);color:#10181d;border-color:var(--mark)}
+.grid{display:grid;grid-template-columns:minmax(0,34rem);justify-content:center;gap:1rem}
+.frame{border:0;padding:0;position:relative;text-align:left;border-radius:14px;color:#fff}
+.pic{display:block;aspect-ratio:4/5;background:center/cover}
+.frame small{position:absolute;inset:auto 0 0;padding:3rem 1rem 1rem;background:linear-gradient(transparent,#000c);font-size:1rem}
+#big{aspect-ratio:3/2}
+dialog{margin:auto;width:min(94vw,60rem);border:0;background:#080d10;color:#e8ecea;padding:1rem}
+dialog::backdrop{background:#000d}
+dialog .pic{margin-bottom:.7rem}
+p{max-width:34em}
+.pic{transition:transform .5s,filter .5s}
+.frame{overflow:hidden}
+.frame:hover .pic,.frame:focus-visible .pic{transform:scale(1.07);filter:saturate(1.4)}
+h1{width:fit-content;background:linear-gradient(100deg,var(--ink) 40%,var(--mark) 50%,var(--ink) 60%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (prefers-reduced-motion:no-preference){
+h1{animation:focus 1.4s both,shine 3s 1.4s both}
+.frame{animation:develop 1.2s both}
+dialog[open]{animation:open .4s}
+@supports (animation-timeline:view()){#about,#contact{animation:rise both;animation-timeline:view();animation-range:entry 0% entry 70%}}
+}
+@keyframes focus{from{filter:blur(18px);opacity:0}}
+@keyframes shine{to{background-position:0 0}}
+@keyframes develop{from{filter:brightness(3) grayscale(1);opacity:0}}
+@keyframes open{from{transform:scale(.8);opacity:0}}
+@keyframes rise{from{transform:translateY(3rem);opacity:0}}
+</style>
+</head>
+<body>
+<header><span class="logo">VIHAZ</span><nav><a href="#work">Photos</a><a href="#about">About</a><a href="#contact">Contact</a></nav></header>
+<main>
+<section><h1>VIHAZ</h1><p>Many styles, one eye. Photographs of places, people, wildlife and the small things in between.</p></section>
+<section class="sheet" id="work"><h2>The contact sheet</h2><div class="tabs" id="tabs"></div><div class="grid" id="grid"></div></section>
+<section id="about"><h2>About</h2><p>I like trying different kinds of photography, from wide landscapes to quiet portraits. This is where I keep the frames I’m proud of.</p></section>
+<section id="contact"><h2>Say hello</h2><p>Contact details coming soon.</p></section>
+</main>
+<footer>© 2026 VIHAZ</footer>
+<dialog id="view"><div class="pic" id="big"></div><p id="cap"></p><form method="dialog"><button>Close</button></form></dialog>
+<script>
+// To add a photo, type its file name between the last quotes, e.g. "sunset.jpg"
+const photos=[
+["Misty hills","Landscape","#35606e,#b9cfc4",""],
+["Golden face","Portrait","#7a3e2b,#e9b872",""],
+["Still watcher","Wildlife","#31452a,#a7a95a",""],
+["Night crossing","Street","#1f2350,#d9677c",""],
+["Morning shore","Landscape","#2b6f8f,#f3d9a4",""],
+["Dew drop","Close-up","#14523f,#9fe0b0",""]
+].map(([title,type,c,src])=>({title,type,c,src}));
+const $=id=>document.getElementById(id);
+const bg=p=>p.src?`url("${p.src}")`:`linear-gradient(160deg,${p.c})`;
+function show(type){
+  $("grid").replaceChildren(...photos.filter(p=>type==="All"||p.type===type).map(p=>{
+    const b=document.createElement("button");b.className="frame";
+    b.innerHTML=`<span class="pic"></span><small>${p.title}, ${p.type.toLowerCase()}</small>`;
+    b.firstChild.style.backgroundImage=bg(p);
+    b.style.animationDelay=photos.indexOf(p)*.12+"s";
+    b.onclick=()=>{$("big").style.backgroundImage=bg(p);$("cap").textContent=p.title;$("view").showModal()};
+    return b;
+  }));
+  [...$("tabs").children].forEach(t=>t.setAttribute("aria-pressed",t.textContent===type));
+}
+["All",...new Set(photos.map(p=>p.type))].forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(t);$("tabs").append(b)});
+show("All");
+</script>
+</body>
+</html>
